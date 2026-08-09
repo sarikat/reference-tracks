@@ -41,6 +41,15 @@ def test_fetch_metadata_parses_title_and_artist(monkeypatch):
     assert meta["url"] == "https://open.spotify.com/track/abc"
 
 
+def test_parse_timecode():
+    from app.main import parse_timecode
+
+    assert parse_timecode("1:32") == 92
+    assert parse_timecode("0:05") == 5
+    assert parse_timecode("45") == 45
+    assert parse_timecode(" 2:00 ") == 120
+
+
 def test_embed_url_spotify_and_youtube():
     assert metadata.embed_url(
         "spotify", "https://open.spotify.com/track/abc123"

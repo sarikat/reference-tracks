@@ -30,6 +30,34 @@
   <button type="submit">Save changes</button>
 </form>
 
+<section class="cues">
+  <h3>Cue points</h3>
+  <p class="muted small">Mark a spot to start playback (e.g. <code>1:32</code> — the drop). Jumps play reliably on YouTube; on Spotify they need Premium/login.</p>
+
+  {% if timestamps %}
+  <ul class="cue-list">
+    {% for ts in timestamps %}
+    <li>
+      <span class="ts-time">{{ '%d:%02d'|format(ts.seconds // 60, ts.seconds % 60) }}</span>
+      <span class="ts-label">{{ ts.label or '' }}</span>
+      <form method="post" action="/timestamps/{{ ts.id }}/delete">
+        <input type="hidden" name="reference_id" value="{{ ref.id }}">
+        <input type="hidden" name="project_id" value="{{ project_id }}">
+        <button type="submit" class="link-btn">remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <form class="cue-add" method="post" action="/references/{{ ref.id }}/timestamps">
+    <input type="hidden" name="project_id" value="{{ project_id }}">
+    <input type="text" name="time" placeholder="1:32" pattern="[0-9]+(:[0-5][0-9])?" required>
+    <input type="text" name="label" placeholder="what happens here (optional)">
+    <button type="submit">Add cue</button>
+  </form>
+</section>
+
 <form class="delete-form" method="post" action="/references/{{ ref.id }}/delete"
       onsubmit="return confirm('Delete this reference everywhere? This cannot be undone.');">
   <input type="hidden" name="project_id" value="{{ project_id }}">

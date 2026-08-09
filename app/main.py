@@ -10,6 +10,15 @@ from app import db, metadata
 BASE = Path(__file__).resolve().parent
 
 
+def parse_timecode(text: str) -> int:
+    """Parse '1:32' or 'seconds' into an integer number of seconds."""
+    text = text.strip()
+    if ":" in text:
+        minutes, seconds = text.split(":", 1)
+        return int(minutes) * 60 + int(seconds)
+    return int(text)
+
+
 def create_app(db_path="reftracks.db"):
     app = FastAPI()
     app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
@@ -106,6 +115,7 @@ def create_app(db_path="reftracks.db"):
                 "ref": ref,
                 "project_id": project_id,
                 "tags": ", ".join(tags),
+                "timestamps": db.timestamps_for_reference(conn, rid),
             },
         )
 
@@ -131,6 +141,33 @@ def create_app(db_path="reftracks.db"):
         db.delete_reference(app.state.conn, rid)
         target = f"/projects/{project_id}" if project_id else "/library"
         return RedirectResponse(target, status_code=303)
+
+    @app.post("/references/{rid}/timestamps")
+    def add_timestamp_route(
+        rid: int,
+        time: str = Form(...),
+        label: str = Form(""),
+        project_id: int = Form(0),
+    ):
+        try:
+            seconds = parse_timecode(time)
+        except ValueError:
+            seconds = None
+        if seconds is not None:
+            db.add_timestamp(app.state.conn, rid, seconds, label or None)
+        return RedirectResponse(
+            f"/references/{rid}/edit?project_id={project_id}", status_code=303
+        )
+
+    @app.post("/timestamps/{tid}/delete")
+    def delete_timestamp_route(
+        tid: int, reference_id: int = Form(...), project_id: int = Form(0)
+    ):
+        db.delete_timestamp(app.state.conn, tid)
+        return RedirectResponse(
+            f"/references/{reference_id}/edit?project_id={project_id}",
+            status_code=303,
+        )
 
     @app.get("/library")
     def library(request: Request, source: str = ""):

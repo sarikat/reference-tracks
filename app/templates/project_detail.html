@@ -13,7 +13,7 @@
 
 <div class="ref-list">
   {% for item in refs %}
-  <div class="ref-row" data-embed="{{ item.embed }}">
+  <div class="ref-row" data-embed="{{ item.embed }}" data-source="{{ item.ref.source }}">
     <div class="ref-head" onclick="togglePlayer(this)">
       <div class="ref-title">
         <strong>{{ item.ref.title }}</strong>
@@ -33,7 +33,9 @@
     {% if item.timestamps %}
     <div class="timestamps">
       {% for ts in item.timestamps %}
-      <span class="ts">{{ '%d:%02d'|format(ts.seconds // 60, ts.seconds % 60) }}{% if ts.label %} · {{ ts.label }}{% endif %}</span>
+      <button type="button" class="ts" onclick="seekTo(this, {{ ts.seconds }})" title="Play from here">
+        ▶ {{ '%d:%02d'|format(ts.seconds // 60, ts.seconds % 60) }}{% if ts.label %} · {{ ts.label }}{% endif %}
+      </button>
       {% endfor %}
     </div>
     {% endif %}

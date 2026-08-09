@@ -119,6 +119,50 @@ def test_delete_removes_reference(tmp_path):
     assert db.get_reference(conn, rid) is None
 
 
+def test_add_timestamp_via_route(tmp_path):
+    client = make_client(tmp_path)
+    conn = client.app.state.conn
+    pid = db.create_project(conn, "P")
+    rid = db.create_reference(conn, "N", "K", "youtube", "https://youtu.be/x")
+    db.link_reference(conn, rid, pid)
+    r = client.post(
+        f"/references/{rid}/timestamps",
+        data={"time": "1:32", "label": "the drop", "project_id": str(pid)},
+        follow_redirects=False,
+    )
+    assert r.status_code == 303
+    ts = db.timestamps_for_reference(conn, rid)
+    assert ts[0]["seconds"] == 92 and ts[0]["label"] == "the drop"
+
+
+def test_delete_timestamp_via_route(tmp_path):
+    client = make_client(tmp_path)
+    conn = client.app.state.conn
+    pid = db.create_project(conn, "P")
+    rid = db.create_reference(conn, "N", "K", "youtube", "u")
+    tid = db.add_timestamp(conn, rid, 92, "drop")
+    r = client.post(
+        f"/timestamps/{tid}/delete",
+        data={"reference_id": str(rid), "project_id": str(pid)},
+        follow_redirects=False,
+    )
+    assert r.status_code == 303
+    assert db.timestamps_for_reference(conn, rid) == []
+
+
+def test_project_detail_renders_clickable_cue(tmp_path):
+    client = make_client(tmp_path)
+    conn = client.app.state.conn
+    pid = db.create_project(conn, "P")
+    rid = db.create_reference(
+        conn, "N", "K", "youtube", "https://youtu.be/abc"
+    )
+    db.link_reference(conn, rid, pid)
+    db.add_timestamp(conn, rid, 92, "the drop")
+    r = client.get(f"/projects/{pid}")
+    assert "seekTo(this, 92)" in r.text and "the drop" in r.text
+
+
 def test_library_lists_all_references(tmp_path):
     client = make_client(tmp_path)
     db.create_reference(

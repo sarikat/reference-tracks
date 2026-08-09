@@ -93,6 +93,13 @@ def test_delete_reference_removes_it_and_links(conn):
     assert db.tags_for_link(conn, rid, pid) == []
 
 
+def test_delete_timestamp(conn):
+    rid = db.create_reference(conn, "N", "K", "youtube", "u")
+    tid = db.add_timestamp(conn, rid, 92, "drop")
+    db.delete_timestamp(conn, tid)
+    assert db.timestamps_for_reference(conn, rid) == []
+
+
 def test_list_references_filter_by_source(conn):
     db.create_reference(conn, "A", "x", "spotify", "u1")
     db.create_reference(conn, "B", "y", "youtube", "u2")

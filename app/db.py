@@ -141,3 +141,8 @@ def timestamps_for_reference(conn, reference_id):
     return conn.execute(
         "SELECT * FROM timestamp WHERE reference_id=? ORDER BY seconds", (reference_id,)
     ).fetchall()
+
+
+def delete_timestamp(conn, tid):
+    conn.execute("DELETE FROM timestamp WHERE id=?", (tid,))
+    conn.commit()
