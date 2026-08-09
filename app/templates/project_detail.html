@@ -19,7 +19,10 @@
         <strong>{{ item.ref.title }}</strong>
         {% if item.ref.artist %}<span class="muted"> — {{ item.ref.artist }}</span>{% endif %}
       </div>
-      <span class="source source-{{ item.ref.source }}">{{ item.ref.source }}</span>
+      <div class="ref-actions">
+        <a class="edit-link" href="/references/{{ item.ref.id }}/edit?project_id={{ project.id }}" onclick="event.stopPropagation()">Edit</a>
+        <span class="source source-{{ item.ref.source }}">{{ item.ref.source }}</span>
+      </div>
     </div>
     {% if item.tags %}
     <div class="tags">

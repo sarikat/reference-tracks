@@ -17,7 +17,10 @@
         <a href="{{ item.ref.url }}" target="_blank" rel="noopener"><strong>{{ item.ref.title }}</strong></a>
         {% if item.ref.artist %}<span class="muted"> — {{ item.ref.artist }}</span>{% endif %}
       </div>
-      <span class="source source-{{ item.ref.source }}">{{ item.ref.source }}</span>
+      <div class="ref-actions">
+        <a class="edit-link" href="/references/{{ item.ref.id }}/edit">Edit</a>
+        <span class="source source-{{ item.ref.source }}">{{ item.ref.source }}</span>
+      </div>
     </div>
     {% if item.projects %}
     <div class="tags">

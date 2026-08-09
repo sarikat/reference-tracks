@@ -156,6 +156,21 @@ form button:hover { filter: brightness(1.1); }
 }
 .ref-row.static .ref-head { cursor: default; }
 .ref-title strong { font-weight: 600; }
+.ref-actions { display: flex; align-items: center; gap: 12px; }
+.edit-link {
+  color: var(--muted);
+  font-size: 13px;
+}
+.edit-link:hover { color: var(--accent); }
+
+.delete-form { margin-top: 16px; }
+.btn-danger {
+  background: transparent;
+  color: var(--youtube);
+  border: 1px solid var(--youtube);
+}
+.btn-danger:hover { background: var(--youtube); color: #fff; filter: none; }
+
 .source {
   font-size: 11px;
   text-transform: uppercase;

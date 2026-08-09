@@ -68,6 +68,31 @@ def test_add_and_list_timestamps(conn):
     assert ts[0]["seconds"] == 92 and ts[0]["label"] == "the drop"
 
 
+def test_update_reference_changes_fields(conn):
+    rid = db.create_reference(conn, "Nightcall", "Kavinsky", "spotify", "u")
+    db.update_reference(conn, rid, title="Nightcall (Remix)", artist="Kavinsky", notes="dark")
+    r = db.get_reference(conn, rid)
+    assert r["title"] == "Nightcall (Remix)" and r["notes"] == "dark"
+
+
+def test_set_link_tags_replaces_existing(conn):
+    pid = db.create_project(conn, "S1")
+    rid = db.create_reference(conn, "N", "K", "spotify", "u")
+    db.link_reference(conn, rid, pid, tags=["bassline", "vibe"])
+    db.set_link_tags(conn, rid, pid, ["mix"])
+    assert db.tags_for_link(conn, rid, pid) == ["mix"]
+
+
+def test_delete_reference_removes_it_and_links(conn):
+    pid = db.create_project(conn, "S1")
+    rid = db.create_reference(conn, "N", "K", "spotify", "u")
+    db.link_reference(conn, rid, pid, tags=["bassline"])
+    db.delete_reference(conn, rid)
+    assert db.get_reference(conn, rid) is None
+    assert db.references_for_project(conn, pid) == []
+    assert db.tags_for_link(conn, rid, pid) == []
+
+
 def test_list_references_filter_by_source(conn):
     db.create_reference(conn, "A", "x", "spotify", "u1")
     db.create_reference(conn, "B", "y", "youtube", "u2")

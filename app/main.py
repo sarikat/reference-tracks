@@ -94,6 +94,44 @@ def create_app(db_path="reftracks.db"):
         target = f"/projects/{project_ids[0]}" if project_ids else "/"
         return RedirectResponse(target, status_code=303)
 
+    @app.get("/references/{rid}/edit")
+    def edit_form(request: Request, rid: int, project_id: int = 0):
+        conn = app.state.conn
+        ref = db.get_reference(conn, rid)
+        tags = db.tags_for_link(conn, rid, project_id) if project_id else []
+        return templates.TemplateResponse(
+            "edit_reference.html",
+            {
+                "request": request,
+                "ref": ref,
+                "project_id": project_id,
+                "tags": ", ".join(tags),
+            },
+        )
+
+    @app.post("/references/{rid}/edit")
+    def update_reference_route(
+        rid: int,
+        title: str = Form(...),
+        artist: str = Form(""),
+        notes: str = Form(""),
+        tags: str = Form(""),
+        project_id: int = Form(0),
+    ):
+        conn = app.state.conn
+        db.update_reference(conn, rid, title=title, artist=artist, notes=notes or None)
+        if project_id:
+            tag_list = [t.strip() for t in tags.split(",") if t.strip()]
+            db.set_link_tags(conn, rid, project_id, tag_list)
+        target = f"/projects/{project_id}" if project_id else "/library"
+        return RedirectResponse(target, status_code=303)
+
+    @app.post("/references/{rid}/delete")
+    def delete_reference_route(rid: int, project_id: int = Form(0)):
+        db.delete_reference(app.state.conn, rid)
+        target = f"/projects/{project_id}" if project_id else "/library"
+        return RedirectResponse(target, status_code=303)
+
     @app.get("/library")
     def library(request: Request, source: str = ""):
         conn = app.state.conn

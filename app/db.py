@@ -53,6 +53,19 @@ def get_reference(conn, rid):
     return conn.execute("SELECT * FROM reference WHERE id=?", (rid,)).fetchone()
 
 
+def update_reference(conn, rid, title, artist=None, notes=None):
+    conn.execute(
+        "UPDATE reference SET title=?, artist=?, notes=? WHERE id=?",
+        (title, artist, notes, rid),
+    )
+    conn.commit()
+
+
+def delete_reference(conn, rid):
+    conn.execute("DELETE FROM reference WHERE id=?", (rid,))
+    conn.commit()
+
+
 def list_references(conn, source=None):
     if source:
         return conn.execute(
@@ -69,6 +82,19 @@ def link_reference(conn, reference_id, project_id, tags=None):
         (reference_id, project_id),
     )
     for tag in (tags or []):
+        conn.execute(
+            "INSERT OR IGNORE INTO link_tag (reference_id, project_id, tag) VALUES (?,?,?)",
+            (reference_id, project_id, tag),
+        )
+    conn.commit()
+
+
+def set_link_tags(conn, reference_id, project_id, tags):
+    conn.execute(
+        "DELETE FROM link_tag WHERE reference_id=? AND project_id=?",
+        (reference_id, project_id),
+    )
+    for tag in tags:
         conn.execute(
             "INSERT OR IGNORE INTO link_tag (reference_id, project_id, tag) VALUES (?,?,?)",
             (reference_id, project_id, tag),

@@ -70,6 +70,55 @@ def test_add_reference_saves_and_links(tmp_path):
     assert db.tags_for_link(conn, refs[0]["id"], pid) == ["bassline", "vibe"]
 
 
+def test_edit_form_prefills_reference_and_tags(tmp_path):
+    client = make_client(tmp_path)
+    conn = client.app.state.conn
+    pid = db.create_project(conn, "Lake Michigan")
+    rid = db.create_reference(conn, "Big Wings", "Blush", "spotify", "u")
+    db.link_reference(conn, rid, pid, tags=["dnb", "violin"])
+    r = client.get(f"/references/{rid}/edit", params={"project_id": pid})
+    assert r.status_code == 200
+    assert "Big Wings" in r.text and "dnb, violin" in r.text
+
+
+def test_edit_updates_reference_and_tags(tmp_path):
+    client = make_client(tmp_path)
+    conn = client.app.state.conn
+    pid = db.create_project(conn, "Lake Michigan")
+    rid = db.create_reference(conn, "Big Wings", "Blush", "spotify", "u")
+    db.link_reference(conn, rid, pid, tags=["dnb"])
+    r = client.post(
+        f"/references/{rid}/edit",
+        data={
+            "title": "Big Wings (edit)",
+            "artist": "Blush",
+            "notes": "great intro",
+            "tags": "trip hop, violin",
+            "project_id": str(pid),
+        },
+        follow_redirects=False,
+    )
+    assert r.status_code == 303
+    ref = db.get_reference(conn, rid)
+    assert ref["title"] == "Big Wings (edit)" and ref["notes"] == "great intro"
+    assert db.tags_for_link(conn, rid, pid) == ["trip hop", "violin"]
+
+
+def test_delete_removes_reference(tmp_path):
+    client = make_client(tmp_path)
+    conn = client.app.state.conn
+    pid = db.create_project(conn, "Lake Michigan")
+    rid = db.create_reference(conn, "Big Wings", "Blush", "spotify", "u")
+    db.link_reference(conn, rid, pid, tags=["dnb"])
+    r = client.post(
+        f"/references/{rid}/delete",
+        data={"project_id": str(pid)},
+        follow_redirects=False,
+    )
+    assert r.status_code == 303
+    assert db.get_reference(conn, rid) is None
+
+
 def test_library_lists_all_references(tmp_path):
     client = make_client(tmp_path)
     db.create_reference(
