@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>Song projects</h1>
+</div>
+
+<div class="grid">
+  {% for project in projects %}
+  <a class="card project-card" href="/projects/{{ project.id }}">
+    <h3>{{ project.title }}</h3>
+    {% if project.notes %}<p class="muted">{{ project.notes }}</p>{% endif %}
+  </a>
+  {% else %}
+  <p class="muted">No projects yet. Create your first below.</p>
+  {% endfor %}
+</div>
+
+<form class="new-project" method="post" action="/projects">
+  <h3>New project</h3>
+  <input type="text" name="title" placeholder="Song title" required>
+  <input type="text" name="notes" placeholder="Vibe / direction (optional)">
+  <button type="submit">Create project</button>
+</form>
+{% endblock %}

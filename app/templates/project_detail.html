@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }} — Reference Tracks{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="back" href="/">← Projects</a>
+    <h1>{{ project.title }}</h1>
+    {% if project.notes %}<p class="muted">{{ project.notes }}</p>{% endif %}
+    <p class="count">{{ refs|length }} reference{{ '' if refs|length == 1 else 's' }}</p>
+  </div>
+  <a class="btn-add" href="/add">+ Add reference</a>
+</div>
+
+<div class="ref-list">
+  {% for item in refs %}
+  <div class="ref-row" data-embed="{{ item.embed }}">
+    <div class="ref-head" onclick="togglePlayer(this)">
+      <div class="ref-title">
+        <strong>{{ item.ref.title }}</strong>
+        {% if item.ref.artist %}<span class="muted"> — {{ item.ref.artist }}</span>{% endif %}
+      </div>
+      <span class="source source-{{ item.ref.source }}">{{ item.ref.source }}</span>
+    </div>
+    {% if item.tags %}
+    <div class="tags">
+      {% for tag in item.tags %}<span class="tag">{{ tag }}</span>{% endfor %}
+    </div>
+    {% endif %}
+    {% if item.ref.notes %}<p class="ref-notes">{{ item.ref.notes }}</p>{% endif %}
+    {% if item.timestamps %}
+    <div class="timestamps">
+      {% for ts in item.timestamps %}
+      <span class="ts">{{ '%d:%02d'|format(ts.seconds // 60, ts.seconds % 60) }}{% if ts.label %} · {{ ts.label }}{% endif %}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="player"></div>
+  </div>
+  {% else %}
+  <p class="muted">No references yet. <a href="/add">Add one →</a></p>
+  {% endfor %}
+</div>
+{% endblock %}

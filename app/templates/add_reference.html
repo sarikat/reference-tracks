@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Add reference — Reference Tracks{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Add reference</h1></div>
+
+<form class="url-form" method="get" action="/add">
+  <input type="url" name="url" value="{{ url }}" placeholder="Paste a Spotify or YouTube link" required autofocus>
+  <button type="submit">Look up</button>
+</form>
+
+{% if meta %}
+<form class="save-form" method="post" action="/references">
+  <input type="hidden" name="url" value="{{ meta.url }}">
+  <input type="hidden" name="source" value="{{ meta.source }}">
+
+  {% if meta.thumbnail %}<img class="thumb" src="{{ meta.thumbnail }}" alt="">{% endif %}
+
+  <label>Title
+    <input type="text" name="title" value="{{ meta.title }}" required>
+  </label>
+  <label>Artist
+    <input type="text" name="artist" value="{{ meta.artist }}">
+  </label>
+  <label>What you liked (comma-separated tags)
+    <input type="text" name="tags" placeholder="bassline, vibe, mix">
+  </label>
+  <label>Notes
+    <textarea name="notes" rows="2" placeholder="e.g. low end sits behind the kick"></textarea>
+  </label>
+
+  <fieldset class="projects-pick">
+    <legend>Add to projects</legend>
+    {% for project in projects %}
+    <label class="checkbox">
+      <input type="checkbox" name="project_ids" value="{{ project.id }}">
+      {{ project.title }}
+    </label>
+    {% else %}
+    <p class="muted">No projects yet — <a href="/">create one first</a>.</p>
+    {% endfor %}
+  </fieldset>
+
+  <button type="submit">Save reference</button>
+</form>
+{% endif %}
+{% endblock %}

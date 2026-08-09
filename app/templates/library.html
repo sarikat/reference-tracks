@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Library — Reference Tracks{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Library</h1></div>
+
+<div class="filters">
+  <a class="{{ 'active' if not source }}" href="/library">All</a>
+  <a class="{{ 'active' if source == 'spotify' }}" href="/library?source=spotify">Spotify</a>
+  <a class="{{ 'active' if source == 'youtube' }}" href="/library?source=youtube">YouTube</a>
+</div>
+
+<div class="ref-list">
+  {% for item in refs %}
+  <div class="ref-row static">
+    <div class="ref-head">
+      <div class="ref-title">
+        <a href="{{ item.ref.url }}" target="_blank" rel="noopener"><strong>{{ item.ref.title }}</strong></a>
+        {% if item.ref.artist %}<span class="muted"> — {{ item.ref.artist }}</span>{% endif %}
+      </div>
+      <span class="source source-{{ item.ref.source }}">{{ item.ref.source }}</span>
+    </div>
+    {% if item.projects %}
+    <div class="tags">
+      {% for p in item.projects %}<a class="tag" href="/projects/{{ p.id }}">{{ p.title }}</a>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="muted">No references yet. <a href="/add">Add one →</a></p>
+  {% endfor %}
+</div>
+{% endblock %}
